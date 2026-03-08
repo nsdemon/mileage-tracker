@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#1a2f1a" />
+  <title>Mileage Tracker</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Mileage Tracker</h1>
+      <p class="subtitle">GPS trip tracking & oil reminders</p>
+    </header>
+
+    <section class="trip-card">
+      <div class="trip-status" id="tripStatus">Not tracking</div>
+      <div class="trip-miles" id="tripMiles">0.00 mi</div>
+      <div class="trip-actions">
+        <button type="button" id="btnStart" class="btn btn-start">Start Trip</button>
+        <button type="button" id="btnStop" class="btn btn-stop" disabled>End Trip</button>
+      </div>
+      <p class="gps-hint" id="gpsHint">Allow location access to track mileage.</p>
+    </section>
+
+    <section class="oil-card">
+      <h2>Oil</h2>
+      <p>Last oil change: <strong id="lastOilChange">—</strong></p>
+      <button type="button" id="btnOilChange" class="btn btn-secondary">I did an oil change today</button>
+    </section>
+
+    <section class="history">
+      <h2>Recent Trips</h2>
+      <ul id="tripList"></ul>
+      <p class="empty" id="emptyHistory">No trips yet. Start a trip to record mileage.</p>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
