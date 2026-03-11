@@ -58,7 +58,8 @@
   }
 
   function onError(err) {
-    gpsHint.textContent = 'Location error: ' + (err.message || 'unknown');
+    // Don't stop tracking — only End Trip clears the watch. Show message but keep watch active.
+    gpsHint.textContent = 'GPS signal weak or updating… Keep the app open. Tap End Trip when done.';
     gpsHint.classList.remove('hidden');
   }
 
@@ -68,13 +69,13 @@
     lastLat = null;
     lastLon = null;
     tripStartTime = new Date();
-    gpsHint.textContent = 'Tracking your position…';
+    gpsHint.textContent = 'Tracking… Tap End Trip when you finish driving.';
     gpsHint.classList.add('hidden');
 
     watchId = navigator.geolocation.watchPosition(onPosition, onError, {
       enableHighAccuracy: true,
-      maximumAge: 5000,
-      timeout: 10000,
+      maximumAge: 8000,
+      timeout: 15000,
     });
     setTracking(true);
     updateMilesDisplay();
@@ -101,7 +102,11 @@
             notes: '',
           }),
         });
-        if (res.ok) loadTrips();
+        if (res.ok) {
+          loadTrips();
+          loadToday();
+          loadWeek();
+        }
       } catch (e) {
         gpsHint.textContent = 'Could not save trip: ' + e.message;
         gpsHint.classList.remove('hidden');
@@ -115,17 +120,109 @@
     updateMilesDisplay();
   }
 
+  function todayStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
+
+  function weekRange() {
+    const end = new Date();
+    const start = new Date(end);
+    start.setDate(start.getDate() - 6);
+    return {
+      start: start.toISOString().slice(0, 10),
+      end: end.toISOString().slice(0, 10),
+    };
+  }
+
+  async function loadToday() {
+    const today = todayStr();
+    try {
+      const [milesRes, tripsRes] = await Promise.all([
+        fetch(API + '/miles?start=' + today + '&end=' + today),
+        fetch(API + '/trips?limit=100'),
+      ]);
+      const milesData = await milesRes.json();
+      const trips = await tripsRes.json();
+      const total = milesData.miles != null ? Number(milesData.miles) : 0;
+      document.getElementById('todayMiles').textContent = total.toFixed(2) + ' mi';
+
+      const todayTrips = trips.filter((t) => t.ended_at && t.ended_at.startsWith(today));
+      const listEl = document.getElementById('todayTripList');
+      const emptyEl = document.getElementById('emptyToday');
+      if (todayTrips.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = todayTrips
+        .map((t) => {
+          const end = new Date(t.ended_at);
+          const timeStr = end.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+          const miles = parseFloat(t.miles).toFixed(2);
+          return `<li><span class="date">${timeStr}</span><span class="miles">${miles} mi</span></li>`;
+        })
+        .join('');
+    } catch (e) {
+      document.getElementById('todayMiles').textContent = '—';
+      document.getElementById('emptyToday').textContent = 'Could not load today\'s data.';
+      document.getElementById('emptyToday').classList.remove('hidden');
+    }
+  }
+
+  async function loadWeek() {
+    const { start, end } = weekRange();
+    try {
+      const [milesRes, tripsRes] = await Promise.all([
+        fetch(API + '/miles?start=' + start + '&end=' + end),
+        fetch(API + '/trips?limit=100'),
+      ]);
+      const milesData = await milesRes.json();
+      const trips = await tripsRes.json();
+      const total = milesData.miles != null ? Number(milesData.miles) : 0;
+      document.getElementById('weekMiles').textContent = total.toFixed(2) + ' mi';
+
+      const listEl = document.getElementById('weekTripList');
+      const emptyEl = document.getElementById('emptyWeek');
+      const inRange = trips.filter((t) => {
+        if (!t.ended_at) return false;
+        const d = t.ended_at.slice(0, 10);
+        return d >= start && d <= end;
+      });
+      if (inRange.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = inRange
+        .map((t) => {
+          const endDate = new Date(t.ended_at);
+          const dateStr = endDate.toLocaleDateString();
+          const miles = parseFloat(t.miles).toFixed(2);
+          return `<li><span class="date">${dateStr}</span><span class="miles">${miles} mi</span></li>`;
+        })
+        .join('');
+    } catch (e) {
+      document.getElementById('weekMiles').textContent = '—';
+      document.getElementById('emptyWeek').textContent = 'Could not load weekly data.';
+      document.getElementById('emptyWeek').classList.remove('hidden');
+    }
+  }
+
   async function loadTrips() {
     try {
       const res = await fetch(API + '/trips?limit=50');
       const trips = await res.json();
+      const tripListEl = document.getElementById('tripList');
+      const emptyHistoryEl = document.getElementById('emptyHistory');
       if (trips.length === 0) {
-        tripList.innerHTML = '';
-        emptyHistory.classList.remove('hidden');
+        tripListEl.innerHTML = '';
+        emptyHistoryEl.classList.remove('hidden');
         return;
       }
-      emptyHistory.classList.add('hidden');
-      tripList.innerHTML = trips
+      emptyHistoryEl.classList.add('hidden');
+      tripListEl.innerHTML = trips
         .map((t) => {
           const end = new Date(t.ended_at);
           const dateStr = end.toLocaleDateString();
@@ -134,8 +231,23 @@
         })
         .join('');
     } catch (e) {
-      emptyHistory.textContent = 'Could not load trips.';
-      emptyHistory.classList.remove('hidden');
+      document.getElementById('emptyHistory').textContent = 'Could not load trips.';
+      document.getElementById('emptyHistory').classList.remove('hidden');
+    }
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab').forEach((t) => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+    const tab = document.querySelector('.tab[data-tab="' + tabName + '"]');
+    const panelId = tabName === 'today' ? 'panelToday' : tabName === 'week' ? 'panelWeek' : 'panelTrips';
+    const panel = document.getElementById(panelId);
+    if (tab) tab.classList.add('active');
+    if (panel) {
+      panel.classList.remove('hidden');
+      if (tabName === 'today') loadToday();
+      else if (tabName === 'week') loadWeek();
+      else if (tabName === 'trips') loadTrips();
     }
   }
 
@@ -167,6 +279,12 @@
   btnStop.addEventListener('click', endTrip);
   btnOilChange.addEventListener('click', setOilChangeToday);
 
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+  });
+
   loadTrips();
+  loadToday();
+  loadWeek();
   loadLastOilChange();
 })();

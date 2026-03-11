@@ -139,6 +139,96 @@ header h1 {
   background: #2d4a2d;
 }
 
+.tabs-card {
+  margin-bottom: 1rem;
+  padding: 0;
+  overflow: hidden;
+}
+
+.tabs {
+  display: flex;
+  gap: 0;
+  padding: 0.25rem;
+  background: var(--surface2);
+  border-radius: var(--radius) var(--radius) 0 0;
+  border: 1px solid rgba(74, 222, 128, 0.12);
+  border-bottom: none;
+}
+
+.tab {
+  flex: 1;
+  font: inherit;
+  padding: 0.6rem 0.5rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  background: var(--surface);
+  color: var(--accent);
+}
+
+.tab-panel {
+  background: var(--surface);
+  padding: 1rem 1.25rem;
+  border-radius: 0 0 var(--radius) var(--radius);
+  border: 1px solid rgba(74, 222, 128, 0.12);
+  border-top: none;
+}
+
+.tab-panel .section-label {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.summary-line {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+.summary-line strong {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.tab-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0 0 0.5rem;
+}
+
+.tab-panel ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tab-panel li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--surface2);
+  font-size: 0.95rem;
+}
+
+.tab-panel li:last-child {
+  border-bottom: none;
+}
+
 .oil-card h2,
 .history h2 {
   font-size: 1rem;

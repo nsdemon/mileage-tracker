@@ -21,19 +21,37 @@
         <button type="button" id="btnStart" class="btn btn-start">Start Trip</button>
         <button type="button" id="btnStop" class="btn btn-stop" disabled>End Trip</button>
       </div>
-      <p class="gps-hint" id="gpsHint">Allow location access to track mileage.</p>
+      <p class="gps-hint" id="gpsHint">Allow location access to track mileage. Tracking runs until you tap End Trip.</p>
+    </section>
+
+    <section class="tabs-card">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="today" role="tab">Today</button>
+        <button type="button" class="tab" data-tab="week" role="tab">This Week</button>
+        <button type="button" class="tab" data-tab="trips" role="tab">Trips</button>
+      </div>
+      <div id="panelToday" class="tab-panel" role="tabpanel">
+        <div class="summary-line">Today: <strong id="todayMiles">—</strong></div>
+        <p class="tab-label">Trips captured today</p>
+        <ul id="todayTripList"></ul>
+        <p class="empty" id="emptyToday">No trips recorded today.</p>
+      </div>
+      <div id="panelWeek" class="tab-panel hidden" role="tabpanel">
+        <div class="summary-line">Last 7 days: <strong id="weekMiles">—</strong></div>
+        <ul id="weekTripList"></ul>
+        <p class="empty" id="emptyWeek">No trips in the last 7 days.</p>
+      </div>
+      <div id="panelTrips" class="tab-panel hidden" role="tabpanel">
+        <h2 class="section-label">Recent Trips</h2>
+        <ul id="tripList"></ul>
+        <p class="empty" id="emptyHistory">No trips yet. Start a trip to record mileage.</p>
+      </div>
     </section>
 
     <section class="oil-card">
       <h2>Oil</h2>
       <p>Last oil change: <strong id="lastOilChange">—</strong></p>
       <button type="button" id="btnOilChange" class="btn btn-secondary">I did an oil change today</button>
-    </section>
-
-    <section class="history">
-      <h2>Recent Trips</h2>
-      <ul id="tripList"></ul>
-      <p class="empty" id="emptyHistory">No trips yet. Start a trip to record mileage.</p>
     </section>
   </div>
   <script src="app.js"></script>
